@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database (for local development without Supabase)
+  postgres:
+    image: postgres:16-alpine
+    container_name: yoyomatch-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: yoyomatch
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Backend (AdonisJS)
+  backend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.backend
+    container_name: yoyomatch-backend
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/yoyomatch
+    ports:
+      - "3333:3333"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../../apps/backend:/app/apps/backend
+      - ../../packages/shared:/app/packages/shared
+      - /app/node_modules
+      - /app/apps/backend/node_modules
+
+  # Frontend (Nuxt)
+  frontend:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.frontend
+    container_name: yoyomatch-frontend
+    environment:
+      - NUXT_PUBLIC_API_BASE=http://localhost:3333
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ../../apps/frontend:/app/apps/frontend
+      - ../../packages/shared:/app/packages/shared
+      - /app/node_modules
+      - /app/apps/frontend/node_modules
+
+volumes:
+  postgres_data:

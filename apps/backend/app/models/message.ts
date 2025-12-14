@@ -1,0 +1,38 @@
+import { DateTime } from 'luxon'
+import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
+import type { BelongsTo } from '@adonisjs/lucid/types/relations'
+import User from '#models/user'
+import Conversation from '#models/conversation'
+
+export default class Message extends BaseModel {
+  @column({ isPrimary: true })
+  declare id: string
+
+  @column()
+  declare conversationId: string
+
+  @column()
+  declare senderId: string
+
+  @column()
+  declare content: string
+
+  @column()
+  declare isRead: boolean
+
+  @column.dateTime()
+  declare readAt: DateTime | null
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+
+  // Relationships
+  @belongsTo(() => Conversation)
+  declare conversation: BelongsTo<typeof Conversation>
+
+  @belongsTo(() => User, { foreignKey: 'senderId' })
+  declare sender: BelongsTo<typeof User>
+}

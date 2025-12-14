@@ -1,0 +1,28 @@
+{
+  "name": "yoyomatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YoyoMatch - Premium matching platform",
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:backend\" \"pnpm dev:frontend\"",
+    "dev:backend": "pnpm --filter @yoyomatch/backend dev",
+    "dev:frontend": "pnpm --filter @yoyomatch/frontend dev",
+    "build": "pnpm --filter @yoyomatch/shared build && pnpm --filter @yoyomatch/backend build && pnpm --filter @yoyomatch/frontend build",
+    "build:backend": "pnpm --filter @yoyomatch/backend build",
+    "build:frontend": "pnpm --filter @yoyomatch/frontend build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @yoyomatch/backend migration:run",
+    "db:seed": "pnpm --filter @yoyomatch/backend db:seed",
+    "db:reset": "pnpm --filter @yoyomatch/backend migration:fresh"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
